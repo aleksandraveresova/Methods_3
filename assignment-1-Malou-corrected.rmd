@@ -584,7 +584,11 @@ ggplot(
   theme_classic()
 ```
 
-The plot shows the estimated count of ratings on the y axis for each pas rating (colour) in the three tasks, portrayed on the x axis. What is noticeable for the pairs and quadruplet tasks, is that the counts decrease from pas 1 (around 40 - quadruplets being a bit higher than pairs (about 2 in difference)) to pas 4 (around 15, with pairs being a bit higher, but very similar), meaning participants mostly reported little or no experience. In the singles task the pattern is flatter: pas 1 is lower (about 30) and pas 4 higher (about 21), so participants reported more clear experiences than in the other two tasks. Pairs and quadruplet look very similar, with quadruplet slightly more skewed towards pas 1. The error bars show 95% confidence intervals, but as many of them overlap, the differences between tasks, especially pairs and quadruplet, are uncertain.
+The plot shows the estimated count of ratings on the y axis for each pas rating (colour) in the three tasks, portrayed on the x axis. 
 
+What is noticeable for the pairs and quadruplet tasks, is that the counts decrease from PAS1 (around 40 - quadruplets being a bit higher than pairs (about 2 in difference)) to PAS4 (around 15, with pairs being a bit higher, but very similar), meaning participants mostly reported little or no experience. In the singles task the pattern is flatter: PAS1 is lower (about 30) and PAS4 higher (about 21), so participants reported more clear experiences than in the other two tasks. Pairs and quadruplet look very similar, with quadruplet slightly more skewed towards PAS1. The error bars show 95% confidence intervals, but as many of them overlap, the differences between tasks, especially pairs and quadruplet, are uncertain.
+
+PAS 4 difference: In PAS 4, pairs (~14–15) is just slightly above quadruplet (~13–14), by roughly 1 unit.
 Overall, this suggests an interaction between pas and task, since the effect of pas depends on the task. This interaction fits with the knowledge about the model from above, where the R2M shows the modest increase between the fixed effects in the model without the interaction (12%) and with (13%). Along with the lower AIC value and the significant loglikelihood ratio statistically supports the visual information about an interaction between task and pas.
+
 
