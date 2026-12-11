@@ -172,7 +172,7 @@ data <- data %>% mutate(correct = as.integer(substr(target.type, 1, 1) == obj.re
 
 
 
-\contributorline{Isabella Kjerside Jensen-Dahm}
+\contributorline{Isabella Jensen-Dahm}
 
   \Needspace{8\baselineskip}
 
@@ -413,52 +413,50 @@ Based on information criteria we have deemed model_3 (correct ~ pas + (1 | subje
 
 ```{r}
 
-probs_pas <- expand.grid(
-  task = levels(exp_data$task),
-  pas = levels(exp_data$pas),
-  subject = levels(exp_data$subject)
-)
-
-probs_pas$predicted_prob <- predict(
-  model_3,
-  newdata = probs_pas,
-  type = "response",
-  re.form = NULL
+emm_pas <- as.data.frame(
+  emmeans(model_4, ~ pas * task, type = "response")
 )
 
 ggplot(
-  probs_pas,
+  emm_pas,
   aes(
     x = pas,
-    y = predicted_prob,
-    color = task
+    y = prob,
+    fill = task
   )
 ) +
-  geom_point(
-    position = position_jitter(width = 0.1, height = 0),
-    alpha = 0.5
+  geom_col(
+    position = position_dodge(width = 0.9),
+    colour = "black"
   ) +
-  ylim(0, 1) +
+  geom_errorbar(
+    aes(
+      ymin = asymp.LCL,
+      ymax = asymp.UCL
+    ),
+    position = position_dodge(width = 0.9),
+    width = 0.25
+  ) +
+  scale_fill_manual(
+    values = c(
+      "red",
+      "blue",
+      "green"
+    ),
+    name = "task"
+  ) +
   labs(
     x = "PAS",
-    y = "Probability of correct response"
+    y = "Estimated probability of correct response",
+    title = "Estimated probability of being correct for each of the levels of task and PAS"
   ) +
-  scale_color_manual(
-    values = c(
-      "pairs" = "red",
-      "quadruplet" = "blue",
-      "singles" = "green"
-    )
-  ) +
-  theme_minimal()
-
+  theme_classic()
 ```
-
 
 
 \contributorline{Malou Thousig Møller}
 
-Based on the plot above of model_3,  we see that correctness is primarily driven by pas rather than  task. When we look across all four levels of pas, the data points for the 3 task conditions are intermixed within every column, which indicates that performance does not differ across task conditions. Contrast that with pas where  we can see the difference in accuracy probabilities as we go from level 1 "no experience" (averaging around 50% as expected with random guesses)  to level 4 "clear experience" (approaching 100% accuracy). In other words, the plot shows that once we know a subject’s reported subjective state then knowing which task they were performing gives no additional ability to predict whether they were correct.
+Based on the plot above of model_4,  we see that correctness is primarily driven by PAS rather than  task. When we look across all four levels of PAS, the probabilities of correct response for the 3 task conditions do not significantly differ within each PAS rating (overlapping 95% CIs), which indicates that performance does not differ across task conditions. Contrast that with pas where  we can see the difference in accuracy probabilities as we go from level 1 "no experience" (averaging around 50% as expected with random guesses)  to level 4 "clear experience" (approaching 100% accuracy). In other words, the plot shows that once we know a subject’s reported subjective state then knowing which task they were performing gives no additional ability to predict whether they were correct.
 
 \newpage
 
