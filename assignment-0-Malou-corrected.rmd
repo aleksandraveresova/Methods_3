@@ -142,19 +142,18 @@ Model1 and model2 are basically identical except for their design matrices (X1 a
 X1 = model.matrix(model1)
 
 image.plot(
-  t(X1),
+  x = 1:ncol(X1),
+  y = 1:nrow(X1),
+  z = t(X1),
   main = "Model1 design matrix",
   xaxt = "n",   
-  yaxt = "n",   
   xlab = "Parameter",
   ylab = "Observation"
 )
 
-axis(
-  1,
-  at = seq(0, 1, length.out = ncol(X1)),
-  labels = colnames(X1)
-)
+axis(1, at = 1:ncol(X1),
+     labels = colnames(X1))
+
 
 ```
 
@@ -166,10 +165,10 @@ Since scenarios are not quantitative but categorical variables they need to be d
 X2 = model.matrix(model2)
 
 image.plot(
-  t(X2),
+  y = 1:nrow(X2),
+  z = t(X2),
   main = "Model2 design matrix",
   xaxt = "n",  
-  yaxt = "n",  
   xlab = "Parameter",
   ylab = "Observation"
 )
@@ -186,7 +185,7 @@ axis(
 ```
 
 
-Model2 uses “dummy coded” design matrix, as R now treats scenario as a categorical variable. We can see that the first column is the intercept (scenario 1) while the other 6 columns represent the remaining 6 scenarios using only 1s and 0s (hence why the model only uses dark blue and red).
+Model2 uses “dummy coded” design matrix (meaning that categorical predictors are represented as 0s and 1s), as R now treats scenario as a categorical variable. We can see that the first column is the intercept (scenario 1) while the other 6 columns represent the remaining 6 scenarios using only 1s and 0s (hence why the model only uses dark blue and red).
 Each row in the matrix represents the observations going through the 7 scenarios. There are 16 lines in each column because there were 16 participants. Thick red lines mean we got data from both the polite and informal attitude, while the thin/absent lines (like in scenario 3) indicate that the participant either only completed one scenario or did not complete the scenario at all (the missing observations stated earlier). 
 
 
@@ -355,9 +354,9 @@ print(VarCorr(mC1),comp="Variance")
     
 
 
-* **First-level effect:** The intercept (203.78 Hz) is the expected mean f0 in the informal attitude and the coefficient for attitude represents the average expected difference in pitch (Hz) when speaking politely. The model estimated a slope of -14.72 Hz (SE: 4.1) between informal and polite attitude.
+* **First-level effect:** The intercept (203.78 Hz) is the expected mean f0 in the informal attitude and the coefficient for attitude represents the average expected difference in pitch (Hz) when speaking politely. The model estimated a slope of -14.72 Hz between informal and polite attitude.
     
-* **Second-level effect:** The variances of (1 | subject) (4033.7) and (1 | scenario) (105.3) quantify pitch variation across individual talkers and across scenarios. The subjects varied around the population intercept with SD of 63.51 Hz and scenarios varied with SD of 10.26 Hz
+* **Second-level effect:** The variances of (1 | subject) (4033.7 Hz²) and (1 | scenario) (105.3 Hz²) quantify pitch variation across individual talkers and across scenarios. The subjects varied around the population intercept with SD of 63.51 Hz and scenarios varied with SD of 10.26 Hz
 
 
 --------------------------------------------------- *Tamara Demcáková* ------------------------------------------------  
@@ -365,11 +364,14 @@ print(VarCorr(mC1),comp="Variance")
 ### ii. also plot the _X_ and _Z_ matrices using _image.plot()_ (for the _Z_, you will have to apply _as.matrix()_ as _image.plot()_ does not handle sparse matrices). Explain what they mean
 
 ```{r}
+X = as.matrix(getME(mC1, "X"))
+
 image.plot(
-  t(getME(mC1, "X")), 
+  x = 1:ncol(X),
+  y = 1:nrow(X),
+  z = t(X), 
   main = "Fixed Effects Matrix X",   
   xaxt = "n",   
-  yaxt = "n",   
   xlab = "Parameter",
   ylab = "Observation"
 
@@ -377,10 +379,9 @@ image.plot(
 
 axis(
   1,
-  at = seq(0, 1, length.out = 2),
+  at = 1:ncol(X),
   labels = c("Intercept", "Attitude")
 )
-
 
 ```
 
@@ -394,22 +395,20 @@ axis(
 
 
 ```{r}
+Z = as.matrix(getME(mC1, "Z"))
+
 image.plot(
-  t(as.matrix(getME(mC1, "Z"))),
+  x = 1:ncol(Z),
+  y = 1:nrow(Z),
+  z = t(Z),
+  xaxt = "n",
   main = "Random Effects Matrix Z",
-  xaxt = "n",   
-  yaxt = "n",   
   xlab = "Parameter",
   ylab = "Observation"
 )
 
-axis(
-  1,
-  at = seq(0, 1, length.out = ncol(getME(mC1, "Z"))),
-  labels = colnames(getME(mC1, "Z")),
-  cex.axis = 0.6
-)
-
+axis(1, at = 1:ncol(Z),
+     labels = colnames(Z), cex.axis = 0.6)
 
 ```
 
@@ -434,7 +433,7 @@ summary(mC1)$coefficients["attitudepol", c("Estimate", "Std. Error")]
 summary(mC1_no_scen)$coefficients["attitudepol", c("Estimate", "Std. Error")]
 ```
 
-Comparison of standard errors: in the first model (mC1), the SE is 4.09 and increases to 4.31 for the second model (mC1_no_scen) which omits the scenario. Because the second model ignores the differences between scenarios by failing to account for that source of structured variation, the estimate becomes less precise thus resulting in a slightly higher standard error.
+Comparison of standard errors: in the first model (mC1), the SE is 4.10 Hz and increases to 4.31 Hz for the second model (mC1_no_scen) which omits the scenario. Because the second model ignores the differences between scenarios by failing to account for that source of structured variation, the estimate becomes less precise thus resulting in a slightly higher standard error.
 
 
 --------------------------------------------------- *Malou Thousig Møller* -------------------------------------------------- 
