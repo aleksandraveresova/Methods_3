@@ -172,7 +172,7 @@ data <- data %>% mutate(correct = as.integer(substr(target.type, 1, 1) == obj.re
 
 
 
-\contributorline{Isabella Jensen-Dahm}
+\contributorline{Isabella Kjerside Jensen-Dahm}
 
   \Needspace{8\baselineskip}
 
