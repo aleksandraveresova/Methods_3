@@ -373,42 +373,45 @@ family = binomial
 
 ### v. describe in your own words which model is the best in explaining the variance in accuracy, and based on your chosen model - write a short summary on what this says about accuracy as dependent on _pas_ and _task_. You should include at least one informative plot that shows the estimated probability of being correct for each of the levels of _task_ and _pas_ (and their interaction if you included that in your model). 
 
+```{r}
+anova(model_2, model_3, model_4)
+```
 
-\Needspace{10\baselineskip}
+The result of our chi-square statistic from the likelihood-ratio test of model_3 and model_2 was not significant ( X²(2) = 0.47, p = 0.79). Thus, we can not reject the null hypothesis that *task + pas + (1 | subject)* does not explain the variance in accuracy better than just *pas + (1 | subject)*. 
 
-```{r warning=FALSE}
-models <- list(
-  model_1 = model_1,
-  model_2 = model_2,
-  model_3 = model_3,
-  model_4 = model_4
-)
+Furthermore, the chi-square statistic from the likelihood ratio test of model_4 and model_2 was also not significant( X²(6) = 6.64, p = 0.36), suggesting that adding interaction between pas and task does not improve the fit beyond model_2.
+
+
+```{r}
+aic <- AIC(model_1, model_2, model_3, model_4)
+bic <- BIC(model_1, model_2, model_3, model_4)
+
+r2_1 <- r.squaredGLMM(model_1)
+r2_2 <- r.squaredGLMM(model_2)
+r2_3 <- r.squaredGLMM(model_3)
+r2_4 <- r.squaredGLMM(model_4)
 
 model_table <- data.frame(
-  Model = names(models),
-  Df = sapply(models, function(x) attr(logLik(x), "df")),
-  AIC = sapply(models, AIC),
-  BIC = sapply(models, BIC),
-  LogLik = sapply(models, function(x) as.numeric(logLik(x))),
-  R2_marginal = sapply(models, function(x)
-    r.squaredGLMM(x)["theoretical", "R2m"]),
-  R2_conditional = sapply(models, function(x)
-    r.squaredGLMM(x)["theoretical", "R2c"])
+  Model = c("model_1", "model_2", "model_3", "model_4"),
+  df = aic$df,
+  AIC = aic$AIC,
+  BIC = bic$BIC,
+  R2m = c(r2_1[1, 1], r2_2[1, 1], r2_3[1, 1], r2_4[1, 1]),
+  R2c = c(r2_1[1, 2], r2_2[1, 2], r2_3[1, 2], r2_4[1, 2])
 )
-
-model_table[-1] <- round(model_table[-1], 3)
 
 knitr::kable(
   model_table,
-  row.names = FALSE,
+  digits = 3,
   caption = "Comparison of candidate models"
 )
+
 ```
 
 
-Model_4 (R2m = 0.252, R2c = 0.303) seems to explain slightly more variance than model_3 (R2m = 0.251, R2c = 0.302). The likelihood-ratio test is also pointing towards model_4 as the better fit (model_3 vs. -6123.441 vs. model_4 -6119.886). However, these slight improvements in R2 and LogLik come at the cost of 8 extra parameters (more than double compared to model_3), which is reflected in model_4's information criteria (AIC = 12 265.77, BIC = 12 362.44) which are higher than in model_3. 
+Model_4 (R2m = 0.252, R2c = 0.303) seems to explain slightly more variance than model_3 (R2m = 0.251, R2c = 0.302). However, these slight improvements in R2 come at the cost of 8 extra parameters (more than double compared to model_3), which is reflected in model_4's information criteria (AIC = 12 265.77, BIC = 12 362.44) which are higher than in model_3. 
 
-Based on information criteria we have deemed model_3 (correct ~ pas + (1 | subject)) to be the best fit of the four. Model_3 has the lowest AIC and BIC score (AIC = 12 256.88, BIC = 12 294.06) with 5 degrees of freedom which pose a relatively low cost - the only model simpler than model_3 is model_1 (df = 4) but its AIC  and BIC is substantially higher (AIC = 13 636.29, BIC = 13 666.03). Note: Since model_1 and model_3 are not nested in each other we can’t use likelihood ratios to compare them. 
+Based on likelihood ratio tests and information criteria we have deemed model_3 (correct ~ pas + (1 | subject)) to be the best fit of the four. Model_3 has the lowest AIC and BIC score (AIC = 12 256.88, BIC = 12 294.06) with 5 degrees of freedom which pose a relatively low cost - the only model simpler than model_3 is model_1 (df = 4) but its AIC  and BIC is substantially higher (AIC = 13 636.29, BIC = 13 666.03). Note: Since model_1 and model_3 are not nested in each other we can’t use likelihood ratios to compare them. 
 
 
 ```{r}
