@@ -36,6 +36,7 @@ library(lme4)
 
 ```{r, load-data}
 politeness <- read.csv('politeness.csv')
+hey
 ```
 
 ## 1) Describe the dataset, such that someone who happened upon this dataset could understand the 7 variables and what they contain.
